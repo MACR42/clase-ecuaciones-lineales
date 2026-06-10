@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Actividad rápida - Ecuaciones lineales</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- MathJax para mostrar ecuaciones -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #b00000;
+            color: white;
+            padding: 18px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 25px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            color: #004aad;
+            margin-top: 0;
+        }
+
+        .pregunta {
+            margin-bottom: 25px;
+            padding: 18px;
+            border-left: 6px solid #008c72;
+            background: #f2fffb;
+            border-radius: 8px;
+        }
+
+        .ecuacion {
+            font-size: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        button {
+            background: #008c72;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #006f5b;
+        }
+
+        #resultado {
+            margin-top: 25px;
+            padding: 18px;
+            background: #fff6df;
+            border-left: 6px solid #ffb300;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .correcto {
+            color: green;
+            font-weight: bold;
+        }
+
+        .incorrecto {
+            color: red;
+            font-weight: bold;
+        }
+
+        .explicacion {
+            background: #f3f3f3;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Matemática 2</h2>
+    <p>Ecuaciones lineales y tipos de solución</p>
+</header>
+
+<main>
+    <h1>Actividad rápida</h1>
+
+    <p>
+        Resuelve de forma breve e indica el tipo de solución en cada caso.
+    </p>
+
+    <form id="quizForm">
+
+        <div class="pregunta">
+            <h3>1. Indica el tipo de solución:</h3>
+
+            <div class="ecuacion">
+                \[
+                \frac{3x-2}{4}-\frac{x+5}{3}
+                =
+                \frac{2x-1}{6}-2
+                \]
+            </div>
+
+            <label>
+                <input type="radio" name="p1" value="a">
+                Una solución
+            </label>
+
+            <label>
+                <input type="radio" name="p1" value="b">
+                Infinitas soluciones
+            </label>
+
+            <label>
+                <input type="radio" name="p1" value="c">
+                Ninguna solución
+            </label>
+        </div>
+
+        <div class="pregunta">
+            <h3>2. Indica el tipo de solución:</h3>
+
+            <div class="ecuacion">
+                \[
+                \frac{2x-1}{3}+\frac{x+4}{2}
+                =
+                \frac{7x+10}{6}
+                \]
+            </div>
+
+            <label>
+                <input type="radio" name="p2" value="a">
+                Una solución
+            </label>
+
+            <label>
+                <input type="radio" name="p2" value="b">
+                Infinitas soluciones
+            </label>
+
+            <label>
+                <input type="radio" name="p2" value="c">
+                Ninguna solución
+            </label>
+        </div>
+
+        <div class="pregunta">
+            <h3>3. Indica el tipo de solución:</h3>
+
+            <div class="ecuacion">
+                \[
+                \frac{3(x-2)}{5}+\frac{x+1}{2}
+                =
+                \frac{11x-7}{10}+1
+                \]
+            </div>
+
+            <label>
+                <input type="radio" name="p3" value="a">
+                Una solución
+            </label>
+
+            <label>
+                <input type="radio" name="p3" value="b">
+                Infinitas soluciones
+            </label>
+
+            <label>
+                <input type="radio" name="p3" value="c">
+                Ninguna solución
+            </label>
+        </div>
+
+        <button type="button" onclick="calificar()">Enviar respuestas</button>
+    </form>
+
+    <div id="resultado"></div>
+
+    <footer>
+        Docente: Mg. Michel Choccña
+    </footer>
+</main>
+
+<script>
+function calificar() {
+    const respuestas = {
+        p1: "a",
+        p2: "b",
+        p3: "c"
+    };
+
+    const explicaciones = {
+        p1: "La primera ecuación conduce a x = 0; por lo tanto, tiene una única solución.",
+        p2: "La segunda ecuación conduce a 0 = 0; por lo tanto, tiene infinitas soluciones.",
+        p3: "La tercera ecuación conduce a una contradicción; por lo tanto, no tiene solución."
+    };
+
+    let puntaje = 0;
+    let total = Object.keys(respuestas).length;
+    let detalle = "";
+
+    for (let pregunta in respuestas) {
+        let seleccion = document.querySelector(`input[name="${pregunta}"]:checked`);
+
+        if (!seleccion) {
+            detalle += `
+                <p><span class="incorrecto">${pregunta.toUpperCase()}:</span> No respondida.</p>
+                <div class="explicacion">${explicaciones[pregunta]}</div>
+            `;
+        } else if (seleccion.value === respuestas[pregunta]) {
+            puntaje++;
+            detalle += `
+                <p><span class="correcto">${pregunta.toUpperCase()}:</span> Correcta.</p>
+                <div class="explicacion">${explicaciones[pregunta]}</div>
+            `;
+        } else {
+            detalle += `
+                <p><span class="incorrecto">${pregunta.toUpperCase()}:</span> Incorrecta.</p>
+                <div class="explicacion">${explicaciones[pregunta]}</div>
+            `;
+        }
+    }
+
+    let resultado = document.getElementById("resultado");
+    resultado.style.display = "block";
+    resultado.innerHTML = `
+        <h2>Resultado</h2>
+        <p>Obtuviste <strong>${puntaje} de ${total}</strong> respuestas correctas.</p>
+        ${detalle}
+        <p><strong>Recuerda:</strong> si obtienes un valor de x, hay una solución; si obtienes 0 = 0, hay infinitas soluciones; si obtienes una igualdad falsa, no hay solución.</p>
+    `;
+
+    if (window.MathJax) {
+        MathJax.typesetPromise();
+    }
+}
+</script>
+
+</body>
+</html>

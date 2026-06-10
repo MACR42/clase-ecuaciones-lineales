@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Activación de saberes previos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #b00000;
+            color: white;
+            padding: 18px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 25px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #b00000;
+        }
+
+        .pregunta {
+            margin-bottom: 25px;
+            padding: 18px;
+            border-left: 6px solid #008c72;
+            background: #f2fffb;
+            border-radius: 8px;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        button {
+            background: #008c72;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #006f5b;
+        }
+
+        #resultado {
+            margin-top: 25px;
+            padding: 18px;
+            background: #fff6df;
+            border-left: 6px solid #ffb300;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .correcto {
+            color: green;
+            font-weight: bold;
+        }
+
+        .incorrecto {
+            color: red;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Matemática 2</h2>
+    <p>Ecuaciones lineales y tipos de solución</p>
+</header>
+
+<main>
+    <h1>Activación de saberes previos</h1>
+
+    <p>
+        Responde rápidamente las siguientes preguntas. 
+        El objetivo es recuperar ideas previas antes de iniciar el desarrollo del tema.
+    </p>
+
+    <form id="quizForm">
+
+        <div class="pregunta">
+            <h3>1. ¿Qué significa que una ecuación sea lineal?</h3>
+
+            <label>
+                <input type="radio" name="p1" value="a">
+                Que la variable aparece elevada al cuadrado.
+            </label>
+
+            <label>
+                <input type="radio" name="p1" value="b">
+                Que la variable aparece con exponente uno.
+            </label>
+
+            <label>
+                <input type="radio" name="p1" value="c">
+                Que no tiene ninguna variable.
+            </label>
+        </div>
+
+        <div class="pregunta">
+            <h3>2. ¿Qué ocurre si al resolver una ecuación obtenemos 0 = 0?</h3>
+
+            <label>
+                <input type="radio" name="p2" value="a">
+                La ecuación no tiene solución.
+            </label>
+
+            <label>
+                <input type="radio" name="p2" value="b">
+                La ecuación tiene una única solución.
+            </label>
+
+            <label>
+                <input type="radio" name="p2" value="c">
+                La ecuación tiene infinitas soluciones.
+            </label>
+        </div>
+
+        <div class="pregunta">
+            <h3>3. Si una ecuación termina en una igualdad falsa, como 4 = 23, entonces:</h3>
+
+            <label>
+                <input type="radio" name="p3" value="a">
+                Tiene infinitas soluciones.
+            </label>
+
+            <label>
+                <input type="radio" name="p3" value="b">
+                No tiene solución.
+            </label>
+
+            <label>
+                <input type="radio" name="p3" value="c">
+                Tiene solución igual a cero.
+            </label>
+        </div>
+
+        <button type="button" onclick="calificar()">Enviar respuestas</button>
+    </form>
+
+    <div id="resultado"></div>
+
+    <footer>
+        Docente: Mg. Michel Choccña
+    </footer>
+</main>
+
+<script>
+function calificar() {
+    const respuestas = {
+        p1: "b",
+        p2: "c",
+        p3: "b"
+    };
+
+    let puntaje = 0;
+    let total = Object.keys(respuestas).length;
+    let detalle = "";
+
+    for (let pregunta in respuestas) {
+        let seleccion = document.querySelector(`input[name="${pregunta}"]:checked`);
+
+        if (!seleccion) {
+            detalle += `<p><span class="incorrecto">${pregunta.toUpperCase()}:</span> No respondida.</p>`;
+        } else if (seleccion.value === respuestas[pregunta]) {
+            puntaje++;
+            detalle += `<p><span class="correcto">${pregunta.toUpperCase()}:</span> Correcta.</p>`;
+        } else {
+            detalle += `<p><span class="incorrecto">${pregunta.toUpperCase()}:</span> Incorrecta.</p>`;
+        }
+    }
+
+    let resultado = document.getElementById("resultado");
+    resultado.style.display = "block";
+    resultado.innerHTML = `
+        <h2>Resultado</h2>
+        <p>Obtuviste <strong>${puntaje} de ${total}</strong> respuestas correctas.</p>
+        ${detalle}
+        <p><strong>Idea clave:</strong> una ecuación lineal puede tener una solución, infinitas soluciones o ninguna solución.</p>
+    `;
+}
+</script>
+
+</body>
+</html>
