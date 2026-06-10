@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador UTP - Ecuaciones lineales</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- MathJax para mostrar ecuaciones -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      --utp-red: #d50032;
+      --utp-black: #111111;
+      --utp-green: #007a53;
+      --utp-green-dark: #005a3d;
+      --soft-bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --line-blue: #0057ff;
+      --line-red: #d00000;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--soft-bg);
+      color: #222;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--utp-red), #8b001f);
+      color: white;
+      padding: 18px 24px;
+    }
+
+    .header-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .utp-logo-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+    }
+
+    .utp-blocks {
+      display: flex;
+      align-items: center;
+      font-weight: 900;
+      font-size: 30px;
+      letter-spacing: 1px;
+    }
+
+    .utp-block {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.7);
+    }
+
+    .utp-block.red {
+      background: var(--utp-red);
+    }
+
+    .utp-block.black {
+      background: var(--utp-black);
+    }
+
+    .utp-name {
+      line-height: 1.05;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .header-center p {
+      margin: 6px 0 0 0;
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    .header-meta {
+      text-align: right;
+      font-size: 14px;
+      line-height: 1.5;
+      min-width: 230px;
+    }
+
+    .header-meta a {
+      color: white;
+      text-decoration: underline;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 24px auto;
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 0 14px rgba(0,0,0,0.15);
+    }
+
+    .contenedor {
+      display: grid;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: #f8fafc;
+      padding: 18px;
+      border-radius: 12px;
+      border-left: 6px solid var(--utp-green);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      color: var(--utp-green);
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      font-size: 15px;
+    }
+
+    button {
+      background: var(--utp-green);
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: var(--utp-green-dark);
+    }
+
+    .ecuacion {
+      background: white;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      text-align: center;
+      font-size: 18px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .resultado {
+      background: #fff5dc;
+      border-left: 6px solid #ffb300;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-top: 14px;
+    }
+
+    .canvas-box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+    }
+
+    .grafica-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #e8e8e8;
+      padding-bottom: 10px;
+    }
+
+    .grafica-header h2 {
+      margin: 0;
+      color: var(--utp-green);
+      font-size: 22px;
+    }
+
+    .graph-status {
+      font-size: 14px;
+      font-weight: bold;
+      color: #222;
+      background: #eef7f3;
+      border: 1px solid #cde7dc;
+      padding: 8px 10px;
+      border-radius: 9px;
+      text-align: right;
+      max-width: 360px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #ccc;
+      display: block;
+    }
+
+    .leyenda {
+      display: flex;
+      gap: 18px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      font-size: 15px;
+    }
+
+    .color-box {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .azul {
+      background: var(--line-blue);
+    }
+
+    .rojo {
+      background: var(--line-red);
+    }
+
+    .punto {
+      background: #111;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .nota {
+      font-size: 14px;
+      color: #555;
+      margin-top: 8px;
+    }
+
+    footer {
+      margin-top: 24px;
+      background: #111;
+      color: white;
+      padding: 16px 20px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    footer strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 950px) {
+      .contenedor {
+        grid-template-columns: 1fr;
+      }
+
+      .header-wrap {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .utp-logo-text {
+        justify-content: center;
+        min-width: auto;
+      }
+
+      .header-meta {
+        text-align: center;
+        min-width: auto;
+      }
+
+      .grafica-header {
+        flex-direction: column;
+      }
+
+      .graph-status {
+        text-align: left;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-wrap">
+    <div class="utp-logo-text" aria-label="UTP Universidad Tecnológica del Perú">
+      <div class="utp-blocks">
+        <div class="utp-block red">U</div>
+        <div class="utp-block black">T</div>
+        <div class="utp-block red">P</div>
+      </div>
+      <div class="utp-name">
+        Universidad<br>
+        Tecnológica<br>
+        del Perú
+      </div>
+    </div>
+
+    <div class="header-center">
+      <h1>Simulador de ecuaciones lineales</h1>
+      <p>Representación gráfica de los tipos de solución</p>
+    </div>
+
+    <div class="header-meta">
+      <div><strong>Curso:</strong> Matemática 2</div>
+      <div><strong>Sesión:</strong> Ecuaciones lineales y tipos de solución</div>
+      <div><a href="https://www.utp.edu.pe" target="_blank" rel="noopener">www.utp.edu.pe</a></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="contenedor">
+
+    <section class="panel">
+      <h2>Selecciona un caso</h2>
+
+      <label for="caso"><strong>Ejemplo:</strong></label>
+      <select id="caso" onchange="cargarCaso()">
+        <option value="unica">Una solución</option>
+        <option value="infinitas">Infinitas soluciones</option>
+        <option value="ninguna">Ninguna solución</option>
+      </select>
+
+      <div class="ecuacion" id="ecuacionLatex">
+        \[
+        \frac{5x-4}{4}-\frac{3-x}{3}-\frac{x}{6}=2x
+        \]
+      </div>
+
+      <h2>Forma gráfica</h2>
+
+      <p>
+        Cada lado de la ecuación se representa como una función lineal:
+      </p>
+
+      <div class="ecuacion" id="funcionesLatex">
+        \[
+        y_1=\frac{17}{12}x-2
+        \]
+        \[
+        y_2=2x
+        \]
+      </div>
+
+      <div class="resultado" id="resultado">
+        Resultado: las rectas se intersectan en un punto. Por lo tanto, la ecuación tiene una única solución.
+      </div>
+
+      <button onclick="animar()">Animar gráfica</button>
+
+      <h2>Modificar rectas</h2>
+
+      <p class="nota">
+        También puedes cambiar los valores de las rectas en la forma \(y=mx+b\).
+      </p>
+
+      <div class="inputs-grid">
+        <div>
+          <label>\(m_1\)</label>
+          <input type="number" id="m1" step="0.01">
+        </div>
+        <div>
+          <label>\(b_1\)</label>
+          <input type="number" id="b1" step="0.01">
+        </div>
+        <div>
+          <label>\(m_2\)</label>
+          <input type="number" id="m2" step="0.01">
+        </div>
+        <div>
+          <label>\(b_2\)</label>
+          <input type="number" id="b2" step="0.01">
+        </div>
+      </div>
+
+      <button onclick="actualizarDesdeInputs()">Actualizar con mis valores</button>
+    </section>
+
+    <section class="canvas-box">
+      <div class="grafica-header">
+        <h2>Gráfica de las funciones lineales</h2>
+        <div class="graph-status" id="graphStatus">
+          Las rectas se intersectan: una única solución.
+        </div>
+      </div>
+
+      <canvas id="grafico" width="720" height="520"></canvas>
+
+      <div class="leyenda">
+        <span><span class="color-box azul"></span>Miembro izquierdo: \(y_1\)</span>
+        <span><span class="color-box rojo"></span>Miembro derecho: \(y_2\)</span>
+        <span><span class="color-box punto"></span>Solución o intersección</span>
+      </div>
+
+      <div class="resultado">
+        <strong>Interpretación:</strong> resolver una ecuación también puede verse como buscar dónde dos rectas tienen el mismo valor de \(y\). 
+        Si se cruzan, hay una solución. Si coinciden, hay infinitas soluciones. Si son paralelas distintas, no hay solución.
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <span><strong>Docente:</strong> Mg. Michel Choccña</span>
+    <span><strong>UTP:</strong> Universidad Tecnológica del Perú</span>
+    <span><strong>Tema:</strong> Ecuaciones lineales y tipos de solución</span>
+  </footer>
+
+</main>
+
+<script>
+  const canvas = document.getElementById("grafico");
+  const ctx = canvas.getContext("2d");
+
+  let estado = {
+    m1: 17/12,
+    b1: -2,
+    m2: 2,
+    b2: 0,
+    titulo: "Una solución",
+    ecuacion: "\\frac{5x-4}{4}-\\frac{3-x}{3}-\\frac{x}{6}=2x",
+    f1: "y_1=\\frac{17}{12}x-2",
+    f2: "y_2=2x"
+  };
+
+  const casos = {
+    unica: {
+      m1: 17/12,
+      b1: -2,
+      m2: 2,
+      b2: 0,
+      ecuacion: "\\frac{5x-4}{4}-\\frac{3-x}{3}-\\frac{x}{6}=2x",
+      f1: "y_1=\\frac{17}{12}x-2",
+      f2: "y_2=2x"
+    },
+    infinitas: {
+      m1: 7/6,
+      b1: 10/6,
+      m2: 7/6,
+      b2: 10/6,
+      ecuacion: "\\frac{2x-1}{3}+\\frac{x+4}{2}=\\frac{7x+10}{6}",
+      f1: "y_1=\\frac{7x+10}{6}",
+      f2: "y_2=\\frac{7x+10}{6}"
+    },
+    ninguna: {
+      m1: 11/10,
+      b1: -7/10,
+      m2: 11/10,
+      b2: 3/10,
+      ecuacion: "\\frac{3(x-2)}{5}+\\frac{x+1}{2}=\\frac{11x-7}{10}+1",
+      f1: "y_1=\\frac{11x-7}{10}",
+      f2: "y_2=\\frac{11x-7}{10}+1"
+    }
+  };
+
+  const config = {
+    xmin: -10,
+    xmax: 10,
+    ymin: -10,
+    ymax: 10,
+    margen: 52
+  };
+
+  function xToCanvas(x) {
+    return config.margen + (x - config.xmin) * (canvas.width - 2 * config.margen) / (config.xmax - config.xmin);
+  }
+
+  function yToCanvas(y) {
+    return canvas.height - config.margen - (y - config.ymin) * (canvas.height - 2 * config.margen) / (config.ymax - config.ymin);
+  }
+
+  function yFuncion(m, b, x) {
+    return m * x + b;
+  }
+
+  function dibujarEjes() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#e5e5e5";
+    ctx.lineWidth = 1;
+
+    for (let x = config.xmin; x <= config.xmax; x++) {
+      let px = xToCanvas(x);
+      ctx.beginPath();
+      ctx.moveTo(px, config.margen);
+      ctx.lineTo(px, canvas.height - config.margen);
+      ctx.stroke();
+    }
+
+    for (let y = config.ymin; y <= config.ymax; y++) {
+      let py = yToCanvas(y);
+      ctx.beginPath();
+      ctx.moveTo(config.margen, py);
+      ctx.lineTo(canvas.width - config.margen, py);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#333";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(xToCanvas(config.xmin), yToCanvas(0));
+    ctx.lineTo(xToCanvas(config.xmax), yToCanvas(0));
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(xToCanvas(0), yToCanvas(config.ymin));
+    ctx.lineTo(xToCanvas(0), yToCanvas(config.ymax));
+    ctx.stroke();
+
+    ctx.fillStyle = "#333";
+    ctx.font = "13px Arial";
+
+    for (let x = config.xmin; x <= config.xmax; x += 2) {
+      if (x !== 0) {
+        ctx.fillText(x, xToCanvas(x) - 6, yToCanvas(0) + 18);
+      }
+    }
+
+    for (let y = config.ymin; y <= config.ymax; y += 2) {
+      if (y !== 0) {
+        ctx.fillText(y, xToCanvas(0) + 8, yToCanvas(y) + 4);
+      }
+    }
+
+    ctx.fillText("x", xToCanvas(config.xmax) - 10, yToCanvas(0) - 10);
+    ctx.fillText("y", xToCanvas(0) + 10, yToCanvas(config.ymax) + 15);
+  }
+
+  function dibujarLinea(m, b, color, progreso = 1) {
+    const x1 = config.xmin;
+    const x2 = config.xmin + (config.xmax - config.xmin) * progreso;
+
+    const y1 = yFuncion(m, b, x1);
+    const y2 = yFuncion(m, b, x2);
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(xToCanvas(x1), yToCanvas(y1));
+    ctx.lineTo(xToCanvas(x2), yToCanvas(y2));
+    ctx.stroke();
+  }
+
+  function obtenerSolucion() {
+    const {m1, b1, m2, b2} = estado;
+    const eps = 1e-9;
+
+    if (Math.abs(m1 - m2) < eps && Math.abs(b1 - b2) < eps) {
+      return { tipo: "infinitas" };
+    }
+
+    if (Math.abs(m1 - m2) < eps && Math.abs(b1 - b2) >= eps) {
+      return { tipo: "ninguna" };
+    }
+
+    const x = (b2 - b1) / (m1 - m2);
+    const y = m1 * x + b1;
+
+    return { tipo: "unica", x: x, y: y };
+  }
+
+  function actualizarTituloGrafica() {
+    const sol = obtenerSolucion();
+    const graphStatus = document.getElementById("graphStatus");
+
+    if (sol.tipo === "unica") {
+      graphStatus.innerHTML = `Las rectas se intersectan en \\(x=${sol.x.toFixed(2)}\\): una única solución.`;
+    }
+
+    if (sol.tipo === "infinitas") {
+      graphStatus.innerHTML = `Las rectas coinciden: infinitas soluciones, \\(C.S.=\\mathbb{R}\\).`;
+    }
+
+    if (sol.tipo === "ninguna") {
+      graphStatus.innerHTML = `Rectas paralelas distintas: no existe intersección, \\(C.S.=\\varnothing\\).`;
+    }
+
+    if (window.MathJax) {
+      MathJax.typesetPromise([graphStatus]);
+    }
+  }
+
+  function dibujarPuntoSolucion() {
+    const sol = obtenerSolucion();
+
+    if (sol.tipo === "unica") {
+      const px = xToCanvas(sol.x);
+      const py = yToCanvas(sol.y);
+
+      ctx.fillStyle = "#111";
+      ctx.beginPath();
+      ctx.arc(px, py, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#111";
+      ctx.font = "bold 15px Arial";
+      ctx.fillText(`Solución x = ${sol.x.toFixed(2)}`, px + 12, py - 12);
+    }
+
+    // En los casos de infinitas soluciones o ninguna solución,
+    // el mensaje se muestra arriba de la gráfica, no dentro del plano.
+  }
+
+  function actualizarResultado() {
+    const sol = obtenerSolucion();
+    const resultado = document.getElementById("resultado");
+
+    if (sol.tipo === "unica") {
+      resultado.innerHTML = `
+        <strong>Resultado:</strong> las rectas se intersectan en un punto. 
+        Por lo tanto, la ecuación tiene <strong>una única solución</strong>.
+        <br>
+        <strong>Solución aproximada:</strong> \\(x=${sol.x.toFixed(2)}\\).
+      `;
+    }
+
+    if (sol.tipo === "infinitas") {
+      resultado.innerHTML = `
+        <strong>Resultado:</strong> ambas rectas coinciden. 
+        Por lo tanto, la ecuación tiene <strong>infinitas soluciones</strong>.
+        <br>
+        \\(C.S.=\\mathbb{R}\\)
+      `;
+    }
+
+    if (sol.tipo === "ninguna") {
+      resultado.innerHTML = `
+        <strong>Resultado:</strong> las rectas son paralelas y no se intersectan. 
+        Por lo tanto, la ecuación <strong>no tiene solución</strong>.
+        <br>
+        \\(C.S.=\\varnothing\\)
+      `;
+    }
+
+    actualizarTituloGrafica();
+
+    if (window.MathJax) {
+      MathJax.typesetPromise([resultado]);
+    }
+  }
+
+  function dibujarCompleto() {
+    dibujarEjes();
+    dibujarLinea(estado.m1, estado.b1, "#0057ff", 1);
+    dibujarLinea(estado.m2, estado.b2, "#d00000", 1);
+    dibujarPuntoSolucion();
+  }
+
+  function animar() {
+    let inicio = null;
+    const duracion = 1200;
+
+    function paso(timestamp) {
+      if (!inicio) inicio = timestamp;
+      let progreso = (timestamp - inicio) / duracion;
+      if (progreso > 1) progreso = 1;
+
+      dibujarEjes();
+      dibujarLinea(estado.m1, estado.b1, "#0057ff", progreso);
+      dibujarLinea(estado.m2, estado.b2, "#d00000", progreso);
+
+      if (progreso >= 1) {
+        dibujarPuntoSolucion();
+      } else {
+        requestAnimationFrame(paso);
+      }
+    }
+
+    requestAnimationFrame(paso);
+  }
+
+  function cargarCaso() {
+    const valor = document.getElementById("caso").value;
+    estado = {...casos[valor]};
+
+    document.getElementById("ecuacionLatex").innerHTML = `\\[${estado.ecuacion}\\]`;
+    document.getElementById("funcionesLatex").innerHTML = `
+      \\[${estado.f1}\\]
+      \\[${estado.f2}\\]
+    `;
+
+    document.getElementById("m1").value = estado.m1.toFixed(3);
+    document.getElementById("b1").value = estado.b1.toFixed(3);
+    document.getElementById("m2").value = estado.m2.toFixed(3);
+    document.getElementById("b2").value = estado.b2.toFixed(3);
+
+    actualizarResultado();
+
+    if (window.MathJax) {
+      MathJax.typesetPromise();
+    }
+
+    animar();
+  }
+
+  function actualizarDesdeInputs() {
+    const m1 = parseFloat(document.getElementById("m1").value);
+    const b1 = parseFloat(document.getElementById("b1").value);
+    const m2 = parseFloat(document.getElementById("m2").value);
+    const b2 = parseFloat(document.getElementById("b2").value);
+
+    if ([m1, b1, m2, b2].some(Number.isNaN)) {
+      alert("Por favor, ingresa valores numéricos válidos.");
+      return;
+    }
+
+    estado.m1 = m1;
+    estado.b1 = b1;
+    estado.m2 = m2;
+    estado.b2 = b2;
+
+    estado.f1 = `y_1=${estado.m1.toFixed(2)}x+(${estado.b1.toFixed(2)})`;
+    estado.f2 = `y_2=${estado.m2.toFixed(2)}x+(${estado.b2.toFixed(2)})`;
+
+    document.getElementById("funcionesLatex").innerHTML = `
+      \\[${estado.f1}\\]
+      \\[${estado.f2}\\]
+    `;
+
+    actualizarResultado();
+    animar();
+  }
+
+  cargarCaso();
+</script>
+
+</body>
+</html>
